@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Level;
 use App\Models\Question;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -21,8 +22,19 @@ class GameAndCrudTest extends TestCase
         ]);
     }
 
+    private function createTeacher(): User
+    {
+        return User::create([
+            'name' => 'Teacher',
+            'email' => 'teacher@example.test',
+            'password' => 'secure-password',
+            'is_teacher' => true,
+        ]);
+    }
+
     public function test_can_create_and_list_questions(): void
     {
+        $this->actingAs($this->createTeacher());
         $level = $this->createLevel();
 
         $response = $this->postJson('/questions', [
@@ -44,6 +56,8 @@ class GameAndCrudTest extends TestCase
 
     public function test_create_question_fails_validation_when_empty(): void
     {
+        $this->actingAs($this->createTeacher());
+
         $this->postJson('/questions', [])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['level_id', 'type', 'prompt_text', 'correct_answer']);
@@ -51,6 +65,7 @@ class GameAndCrudTest extends TestCase
 
     public function test_can_show_update_and_delete_question(): void
     {
+        $this->actingAs($this->createTeacher());
         $level = $this->createLevel();
         $question = Question::create([
             'level_id' => $level->id,
@@ -73,6 +88,83 @@ class GameAndCrudTest extends TestCase
             ->assertStatus(200);
 
         $this->assertDatabaseMissing('questions', ['id' => $question->id]);
+    }
+
+    public function test_question_crud_requires_a_teacher_login(): void
+    {
+        $this->getJson('/questions')->assertUnauthorized();
+
+        $this->get('/questions')->assertRedirect(route('login'));
+    }
+
+    public function test_guest_can_play_without_seeing_teacher_controls(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Login Guru')
+            ->assertDontSee('id="tab-admin"')
+            ->assertDontSee('id="question-form"')
+            ->assertDontSee('id="view-admin"');
+    }
+
+    public function test_teacher_sees_question_management_tools(): void
+    {
+        $this->actingAs($this->createTeacher())
+            ->get('/')
+            ->assertOk()
+            ->assertSee('Kelola Soal')
+            ->assertSee('question-form');
+    }
+
+    public function test_logged_in_player_cannot_access_question_crud(): void
+    {
+        $player = User::create([
+            'name' => 'Player',
+            'email' => 'player@example.test',
+            'password' => 'player-password',
+            'is_teacher' => false,
+        ]);
+
+        $this->actingAs($player)
+            ->getJson('/questions')
+            ->assertForbidden();
+    }
+
+    public function test_teacher_can_sign_in_and_sign_out(): void
+    {
+        $teacher = $this->createTeacher();
+
+        $this->post(route('teacher.login.store'), [
+            'email' => $teacher->email,
+            'password' => 'secure-password',
+        ])->assertRedirect(route('home'));
+
+        $this->assertAuthenticatedAs($teacher);
+
+        $this->post(route('teacher.logout'))
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest();
+    }
+
+    public function test_player_account_cannot_sign_in_to_teacher_workspace(): void
+    {
+        User::create([
+            'name' => 'Player',
+            'email' => 'player@example.test',
+            'password' => 'player-password',
+            'is_teacher' => false,
+        ]);
+
+        $this->from(route('login'))
+            ->post(route('teacher.login.store'), [
+                'email' => 'player@example.test',
+                'password' => 'player-password',
+            ])
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
     }
 
     public function test_can_fetch_levels_and_questions_for_game(): void

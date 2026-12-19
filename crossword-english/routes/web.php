@@ -2,14 +2,24 @@
 
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\TeacherAuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('game');
-});
+})->name('home');
 
-// CRUD Bank Soal
-Route::apiResource('questions', QuestionController::class);
+Route::get('/teacher/login', [TeacherAuthController::class, 'create'])->name('login');
+Route::post('/teacher/login', [TeacherAuthController::class, 'store'])
+    ->middleware('throttle:6,1')
+    ->name('teacher.login.store');
+
+Route::post('/teacher/logout', [TeacherAuthController::class, 'destroy'])
+    ->middleware(['auth', 'teacher'])
+    ->name('teacher.logout');
+
+Route::apiResource('questions', QuestionController::class)
+    ->middleware(['auth', 'teacher']);
 
 // Gameplay & Leaderboard
 Route::prefix('game')->group(function () {

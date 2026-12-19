@@ -6,74 +6,203 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>LexiQuest — English Learning Game</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #17243b;
+            background: #f5f7fb;
+        }
+        body.lq-body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 8% 12%, rgba(108, 104, 232, .08), transparent 25rem),
+                radial-gradient(circle at 96% 55%, rgba(47, 189, 157, .07), transparent 22rem),
+                #f5f7fb;
+            color: #17243b;
+        }
+        .lq-nav {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-color: #e8ebf3;
+            background: rgba(255,255,255,.92);
+            box-shadow: 0 5px 24px rgba(34, 48, 80, .05);
+            backdrop-filter: blur(14px);
+        }
+        .lq-nav-inner { max-width: 1120px; }
+        .lq-brand-mark {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            place-items: center;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #5d5fd9, #8179f0);
+            box-shadow: 0 6px 14px rgba(98,95,224,.22);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: -1px;
+        }
+        .lq-brand-title { color: #202b42; }
+        .lq-brand-title span { color: #7771ed; }
+        .lq-nav-button {
+            border: 1px solid transparent;
+            transition: background .15s, color .15s, border-color .15s, transform .15s;
+        }
+        .lq-nav-button:hover { transform: translateY(-1px); }
+        .lq-shell { max-width: 1120px; }
+        .lq-hero {
+            position: relative;
+            display: flex;
+            min-height: 210px;
+            align-items: center;
+            justify-content: space-between;
+            overflow: hidden;
+            margin-bottom: 26px;
+            border-radius: 24px;
+            padding: 32px 38px;
+            background: linear-gradient(118deg, #4f54c9 0%, #6968df 55%, #8077e9 100%);
+            color: #fff;
+            box-shadow: 0 20px 44px rgba(80, 81, 190, .19);
+        }
+        .lq-hero::before, .lq-hero::after {
+            position: absolute;
+            content: "";
+            border: 1px solid rgba(255,255,255,.15);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .lq-hero::before { width: 300px; height: 300px; right: 7%; top: -90px; }
+        .lq-hero::after { width: 220px; height: 220px; right: 11%; top: -48px; }
+        .lq-hero-copy { position: relative; z-index: 1; max-width: 600px; }
+        .lq-hero-kicker { color: #dfdeff; font-size: 11px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; }
+        .lq-hero h2 { margin: 8px 0 7px; color: #fff; font-size: clamp(29px, 5vw, 42px); font-weight: 850; letter-spacing: -1.5px; line-height: 1.08; }
+        .lq-hero p { margin: 0; color: rgba(255,255,255,.82); font-size: 14px; }
+        .lq-hero-art { position: relative; z-index: 1; margin: 0 28px 0 0; font-size: 86px; filter: drop-shadow(0 12px 10px rgba(27,30,91,.18)); }
+        .lq-card {
+            border-color: #e7eaf2 !important;
+            background: rgba(255,255,255,.94) !important;
+            box-shadow: 0 12px 32px rgba(34, 48, 80, .07);
+            color: #26334b;
+        }
+        .lq-level-card {
+            border: 1px solid #e6e9f1;
+            background: #fff !important;
+            color: #26334b !important;
+            box-shadow: 0 7px 18px rgba(34,48,80,.045);
+            transition: transform .18s, box-shadow .18s, border-color .18s;
+        }
+        .lq-level-card:hover { transform: translateY(-3px); border-color: #cfcef9 !important; box-shadow: 0 13px 24px rgba(60,63,137,.11); }
+        .lq-input {
+            border-color: #dfe4ee !important;
+            background: #fbfcfe !important;
+            color: #24314a !important;
+        }
+        .lq-input:focus { border-color: #7771ed !important; box-shadow: 0 0 0 3px rgba(119,113,237,.13); }
+        .lq-muted { color: #778198 !important; }
+        .lq-subtle { color: #929aae !important; }
+        .lq-dark-panel { border-color: #e6e9f1 !important; background: #f8f9fc !important; color: #35415a; }
+        .lq-answer-option { border-color: #e1e5ef !important; background: #fff !important; color: #34415b !important; }
+        .lq-answer-option:hover { border-color: #aaa7f3 !important; background: #f6f5ff !important; }
+        .lq-word-bank { border-color: #e0e5ef !important; background: #f7f8fc !important; color: #3a4760 !important; }
+        .lq-label { color: #59657b !important; }
+        .lq-modal { background: rgba(23,36,59,.55); backdrop-filter: blur(4px); }
+        @media (max-width: 640px) {
+            .lq-hero { min-height: 180px; padding: 24px; }
+            .lq-hero-art { margin-right: 0; font-size: 58px; }
+            .lq-hero::before { right: -120px; }
+            .lq-hero::after { right: -80px; }
+        }
+    </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+<body class="lq-body min-h-screen font-sans">
 
     <!-- Navbar -->
-    <nav class="bg-slate-900 border-b border-slate-800 px-6 py-4">
-        <div class="max-w-5xl mx-auto flex flex-wrap justify-between items-center gap-4">
+    <nav class="lq-nav border-b px-5 py-3">
+        <div class="lq-nav-inner mx-auto flex flex-wrap justify-between items-center gap-4">
             <div class="flex items-center gap-2">
-                <span class="bg-indigo-600 text-white font-bold px-3 py-1 rounded-lg">LQ</span>
-                <h1 class="text-xl font-bold tracking-tight">LexiQuest <span class="text-indigo-400 text-sm font-normal">Proyek 2</span></h1>
+                <span class="lq-brand-mark">LQ</span>
+                <h1 class="lq-brand-title text-lg font-extrabold tracking-tight">LexiQuest <span class="text-xs font-semibold">English game</span></h1>
             </div>
             <div class="flex gap-2">
-                <button onclick="switchTab('play')" id="tab-play" class="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white">Main Game</button>
-                <button onclick="switchTab('leaderboard')" id="tab-leaderboard" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Leaderboard</button>
-                <button onclick="switchTab('admin')" id="tab-admin" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">CRUD Soal</button>
+                <button onclick="switchTab('play')" id="tab-play" class="lq-nav-button px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white">Main Game</button>
+                <button onclick="switchTab('leaderboard')" id="tab-leaderboard" class="lq-nav-button px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Leaderboard</button>
+                @if (auth()->check() && auth()->user()->is_teacher)
+                    <button onclick="switchTab('admin')" id="tab-admin" class="lq-nav-button px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Kelola Soal</button>
+                    <form method="POST" action="{{ route('teacher.logout') }}" class="inline-flex items-center">
+                        @csrf
+                        <button type="submit" class="lq-nav-button px-3 py-2 rounded-xl text-sm font-bold text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Keluar dari akun guru">
+                            {{ auth()->user()->name }} · Keluar
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="lq-nav-button inline-flex items-center px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-600 hover:border-indigo-200 hover:text-indigo-600">
+                        Login Guru
+                    </a>
+                @endif
             </div>
         </div>
     </nav>
 
-    <main class="max-w-5xl mx-auto px-6 py-8">
+    <main class="lq-shell mx-auto px-5 py-7">
+        <header class="lq-hero">
+            <div class="lq-hero-copy">
+                <span class="lq-hero-kicker">Learn · Play · Grow</span>
+                <h2>English can be an adventure.</h2>
+                <p>Asah kosakata dan susun kalimat sambil mengumpulkan skor.</p>
+            </div>
+            <div class="lq-hero-art" aria-hidden="true">📚</div>
+        </header>
 
         <!-- ================= TAB 1: MAIN GAME ================= -->
         <section id="view-play" class="space-y-6">
             <!-- Setup Awal -->
-            <div id="game-lobby" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
+            <div id="game-lobby" class="lq-card border rounded-2xl p-6 sm:p-8 space-y-6">
                 <div>
-                    <h2 class="text-2xl font-bold">Pilih Level & Mulai Bermain</h2>
-                    <p class="text-slate-400 text-sm mt-1">Uji kemampuan kosakata dan susun kalimat bahasa Inggris kamu!</p>
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-indigo-500">Pilih petualanganmu</span>
+                    <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-800">Pilih level & mulai bermain</h2>
+                    <p class="lq-muted text-sm mt-1">Uji kemampuan kosakata dan susun kalimat bahasa Inggris kamu.</p>
                 </div>
 
                 <div>
-                    <label class="block text-sm text-slate-300 mb-2">Nama Pemain</label>
-                    <input type="text" id="player-name" placeholder="Masukkan nama kamu..." value="Zahran"
-                        class="w-full max-w-sm bg-slate-950 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-indigo-500">
+                    <label class="lq-label block text-sm font-bold mb-2" for="player-name">Nama pemain</label>
+                    <input type="text" id="player-name" placeholder="Masukkan nama kamu..." maxlength="100"
+                        class="lq-input w-full max-w-sm border rounded-xl px-4 py-3 focus:outline-none">
                 </div>
 
                 <div id="levels-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <p class="text-slate-400 text-sm">Memuat daftar level...</p>
+                    <p class="lq-muted text-sm">Memuat daftar level...</p>
                 </div>
             </div>
 
             <!-- Arena Permainan -->
-            <div id="game-arena" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
-                <div class="flex flex-wrap justify-between items-center gap-4 border-b border-slate-800 pb-4">
+            <div id="game-arena" class="lq-card hidden border rounded-2xl p-6 sm:p-8 space-y-6">
+                <div class="flex flex-wrap justify-between items-center gap-4 border-b border-slate-200 pb-4">
                     <div class="flex items-center gap-4 text-sm">
-                        <span id="hud-level" class="bg-indigo-900/60 text-indigo-300 px-3 py-1 rounded-full font-medium"></span>
-                        <span id="hud-progress" class="text-slate-400"></span>
+                        <span id="hud-level" class="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full font-bold"></span>
+                        <span id="hud-progress" class="lq-muted"></span>
                     </div>
                     <div class="flex items-center gap-4 font-bold">
-                        <span class="text-rose-400">Nyawa: <span id="hud-lives">3</span> ❤️</span>
-                        <span class="text-amber-400">Streak: <span id="hud-streak">0</span> 🔥</span>
-                        <span class="text-emerald-400">Skor: <span id="hud-score">0</span></span>
-                        <span class="text-sky-400">Waktu: <span id="hud-timer">30</span>s</span>
+                        <span class="text-rose-500">Nyawa: <span id="hud-lives">3</span> ❤️</span>
+                        <span class="text-amber-600">Streak: <span id="hud-streak">0</span> 🔥</span>
+                        <span class="text-emerald-600">Skor: <span id="hud-score">0</span></span>
+                        <span class="text-sky-600">Waktu: <span id="hud-timer">30</span>s</span>
                     </div>
                 </div>
 
                 <div class="space-y-4">
                     <span id="question-type" class="inline-block text-xs uppercase tracking-wider bg-slate-800 text-slate-300 px-2.5 py-1 rounded"></span>
-                    <h3 id="question-prompt" class="text-xl font-semibold"></h3>
+                    <h3 id="question-prompt" class="text-xl font-bold text-slate-800"></h3>
 
                     <!-- Area Jawaban Scramble -->
                     <div id="scramble-area" class="hidden space-y-4">
-                        <div class="min-h-[56px] bg-slate-950 border border-slate-700 rounded-xl p-3 flex flex-wrap gap-2 items-center" id="selected-words">
-                            <span class="text-slate-500 text-sm">Klik kata di bawah untuk menyusun kalimat...</span>
+                        <div class="lq-dark-panel min-h-[56px] border rounded-xl p-3 flex flex-wrap gap-2 items-center" id="selected-words">
+                            <span class="lq-muted text-sm">Klik kata di bawah untuk menyusun kalimat...</span>
                         </div>
                         <div id="word-bank" class="flex flex-wrap gap-2"></div>
                         <div class="flex gap-3 pt-2">
-                            <button onclick="submitAnswer(selectedWords.join(' '))" class="bg-indigo-600 hover:bg-indigo-500 px-6 py-2.5 rounded-lg font-medium">Cek Jawaban</button>
-                            <button onclick="resetScramble()" class="bg-slate-800 hover:bg-slate-700 px-4 py-2.5 rounded-lg text-sm">Ulangi</button>
+                            <button onclick="submitAnswer(selectedWords.join(' '))" class="bg-indigo-600 hover:bg-indigo-500 px-6 py-2.5 rounded-xl font-bold text-white shadow-sm">Cek Jawaban</button>
+                            <button onclick="resetScramble()" class="lq-word-bank border rounded-xl px-4 py-2.5 text-sm font-bold">Ulangi</button>
                         </div>
                     </div>
 
@@ -86,33 +215,36 @@
             </div>
 
             <!-- Hasil Akhir -->
-            <div id="game-result" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-4">
-                <h2 id="result-title" class="text-3xl font-bold"></h2>
-                <p id="result-subtitle" class="text-slate-400"></p>
+            <div id="game-result" class="lq-card hidden border rounded-2xl p-8 text-center space-y-4">
+                <h2 id="result-title" class="text-3xl font-extrabold text-slate-800"></h2>
+                <p id="result-subtitle" class="lq-muted"></p>
                 <div class="flex justify-center gap-8 py-4">
                     <div>
                         <p class="text-xs text-slate-400 uppercase">Skor Akhir</p>
-                        <p id="result-score" class="text-3xl font-bold text-emerald-400">0</p>
+                        <p id="result-score" class="text-3xl font-extrabold text-emerald-600">0</p>
                     </div>
                     <div>
                         <p class="text-xs text-slate-400 uppercase">Jawaban Benar</p>
-                        <p id="result-correct" class="text-3xl font-bold text-indigo-400">0</p>
+                        <p id="result-correct" class="text-3xl font-extrabold text-indigo-600">0</p>
                     </div>
                 </div>
                 <div class="flex justify-center gap-3">
-                    <button onclick="backToLobby()" class="bg-indigo-600 hover:bg-indigo-500 px-6 py-2.5 rounded-lg font-medium">Main Lagi</button>
-                    <button onclick="switchTab('leaderboard')" class="bg-slate-800 hover:bg-slate-700 px-6 py-2.5 rounded-lg font-medium">Lihat Leaderboard</button>
+                    <button onclick="backToLobby()" class="bg-indigo-600 hover:bg-indigo-500 px-6 py-2.5 rounded-xl font-bold text-white">Main Lagi</button>
+                    <button onclick="switchTab('leaderboard')" class="lq-word-bank border rounded-xl px-5 py-2.5 font-bold">Lihat Leaderboard</button>
                 </div>
             </div>
         </section>
 
         <!-- ================= TAB 2: LEADERBOARD ================= -->
-        <section id="view-leaderboard" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-            <h2 class="text-2xl font-bold">Top 10 Leaderboard</h2>
+        <section id="view-leaderboard" class="lq-card hidden border rounded-2xl p-6 sm:p-8 space-y-4">
+            <div>
+                <span class="text-xs font-extrabold uppercase tracking-widest text-indigo-500">Hall of fame</span>
+                <h2 class="mt-1 text-2xl font-extrabold text-slate-800">Top 10 leaderboard</h2>
+            </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="border-b border-slate-800 text-slate-400 text-sm">
+                        <tr class="border-b border-slate-200 text-slate-500 text-sm">
                             <th class="py-3 px-4">#</th>
                             <th class="py-3 px-4">Pemain</th>
                             <th class="py-3 px-4">Level</th>
@@ -121,61 +253,65 @@
                             <th class="py-3 px-4">Status</th>
                         </tr>
                     </thead>
-                    <tbody id="leaderboard-body" class="divide-y divide-slate-800 text-sm"></tbody>
+                    <tbody id="leaderboard-body" class="divide-y divide-slate-100 text-sm"></tbody>
                 </table>
             </div>
         </section>
 
         <!-- ================= TAB 3: CRUD BANK SOAL ================= -->
+        @if (auth()->check() && auth()->user()->is_teacher)
         <section id="view-admin" class="hidden space-y-6">
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                <h2 id="form-title" class="text-xl font-bold">Tambah Soal Baru</h2>
+            <div class="lq-card border rounded-2xl p-6 sm:p-8 space-y-4">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-indigo-500">Teacher workspace</span>
+                    <h2 id="form-title" class="mt-1 text-xl font-extrabold text-slate-800">Tambah soal baru</h2>
+                </div>
                 <form id="question-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <input type="hidden" id="q-id">
                     <div>
-                        <label class="block text-xs text-slate-400 mb-1">Level</label>
-                        <select id="q-level" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm"></select>
+                        <label class="lq-label block text-xs font-bold mb-1">Level</label>
+                        <select id="q-level" required class="lq-input w-full border rounded-xl px-3 py-2.5 text-sm"></select>
                     </div>
                     <div>
-                        <label class="block text-xs text-slate-400 mb-1">Tipe Soal</label>
-                        <select id="q-type" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+                        <label class="lq-label block text-xs font-bold mb-1">Tipe Soal</label>
+                        <select id="q-type" required class="lq-input w-full border rounded-xl px-3 py-2.5 text-sm">
                             <option value="vocab">Vocab (Pilihan Ganda)</option>
                             <option value="scramble">Scramble (Susun Kalimat)</option>
                         </select>
                     </div>
                     <div class="md:col-span-2">
-                        <label class="block text-xs text-slate-400 mb-1">Pertanyaan / Petunjuk</label>
+                        <label class="lq-label block text-xs font-bold mb-1">Pertanyaan / Petunjuk</label>
                         <input type="text" id="q-prompt" required placeholder="Contoh: What is the meaning of 'Schedule'?"
-                            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+                            class="lq-input w-full border rounded-xl px-3 py-2.5 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs text-slate-400 mb-1">Kunci Jawaban</label>
+                        <label class="lq-label block text-xs font-bold mb-1">Kunci Jawaban</label>
                         <input type="text" id="q-answer" required placeholder="Contoh: Jadwal"
-                            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+                            class="lq-input w-full border rounded-xl px-3 py-2.5 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs text-slate-400 mb-1">Poin Dasar</label>
+                        <label class="lq-label block text-xs font-bold mb-1">Poin Dasar</label>
                         <input type="number" id="q-points" value="100" min="10" required
-                            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+                            class="lq-input w-full border rounded-xl px-3 py-2.5 text-sm">
                     </div>
                     <div class="md:col-span-2">
-                        <label class="block text-xs text-slate-400 mb-1">Opsi / Potongan Kata (pisahkan dengan koma)</label>
+                        <label class="lq-label block text-xs font-bold mb-1">Opsi / Potongan Kata (pisahkan dengan koma)</label>
                         <input type="text" id="q-options" placeholder="Contoh: Jadwal, Tugas, Ruangan, Dosen"
-                            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+                            class="lq-input w-full border rounded-xl px-3 py-2.5 text-sm">
                     </div>
                     <div class="md:col-span-2 flex gap-2">
-                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 px-5 py-2 rounded-lg text-sm font-medium">Simpan Soal</button>
-                        <button type="button" onclick="resetQuestionForm()" class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-lg text-sm">Batal</button>
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 px-5 py-2.5 rounded-xl text-sm font-bold text-white">Simpan Soal</button>
+                        <button type="button" onclick="resetQuestionForm()" class="lq-word-bank border rounded-xl px-4 py-2.5 text-sm font-bold">Batal</button>
                     </div>
                 </form>
             </div>
 
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                <h2 class="text-xl font-bold">Daftar Bank Soal</h2>
+            <div class="lq-card border rounded-2xl p-6 sm:p-8 space-y-4">
+                <h2 class="text-xl font-extrabold text-slate-800">Daftar bank soal</h2>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-sm">
                         <thead>
-                            <tr class="border-b border-slate-800 text-slate-400">
+                            <tr class="border-b border-slate-200 text-slate-500">
                                 <th class="py-3 px-3">Tipe</th>
                                 <th class="py-3 px-3">Pertanyaan</th>
                                 <th class="py-3 px-3">Jawaban</th>
@@ -183,16 +319,28 @@
                                 <th class="py-3 px-3">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody id="questions-table-body" class="divide-y divide-slate-800"></tbody>
+                        <tbody id="questions-table-body" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
             </div>
         </section>
+        @endif
 
     </main>
 
     <script>
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        const isTeacher = @json(auth()->check() && auth()->user()->is_teacher);
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, character => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            })[character]);
+        }
 
         // Game State
         let currentLevel = null;
@@ -208,15 +356,17 @@
         let currentOptions = [];
 
         function switchTab(tab) {
-            ['play', 'leaderboard', 'admin'].forEach(t => {
+            const tabs = isTeacher ? ['play', 'leaderboard', 'admin'] : ['play', 'leaderboard'];
+            if (!tabs.includes(tab)) return;
+            tabs.forEach(t => {
                 document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`tab-${t}`);
                 btn.className = t === tab
-                    ? 'px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white'
-                    : 'px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700';
+                    ? 'lq-nav-button px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white'
+                    : 'lq-nav-button px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200';
             });
             if (tab === 'leaderboard') loadLeaderboard();
-            if (tab === 'admin') { loadLevels(); loadAdminQuestions(); }
+            if (tab === 'admin' && isTeacher) { loadLevels(); loadAdminQuestions(); }
             if (tab === 'play') loadLevels();
         }
 
@@ -227,20 +377,22 @@
             const selectEl = document.getElementById('q-level');
 
             listEl.innerHTML = levels.map(l => `
-                <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 flex flex-col justify-between gap-4">
+                <div class="lq-level-card rounded-2xl p-5 flex flex-col justify-between gap-4">
                     <div>
                         <div class="flex justify-between items-center mb-1">
-                            <h3 class="font-bold text-lg">${l.title}</h3>
-                            <span class="text-xs uppercase px-2 py-0.5 rounded bg-indigo-900/60 text-indigo-300">${l.difficulty}</span>
+                            <h3 class="font-extrabold text-lg text-slate-800">${escapeHtml(l.title)}</h3>
+                            <span class="text-xs uppercase px-2 py-1 rounded-full bg-indigo-50 text-indigo-600 font-bold">${escapeHtml(l.difficulty)}</span>
                         </div>
-                        <p class="text-slate-400 text-sm">${l.description ?? ''}</p>
-                        <p class="text-xs text-slate-500 mt-2">${l.questions_count} soal • ${l.time_limit} detik/soal</p>
+                        <p class="lq-muted text-sm">${escapeHtml(l.description)}</p>
+                        <p class="lq-subtle text-xs mt-2">${escapeHtml(l.questions_count)} soal · ${escapeHtml(l.time_limit)} detik/soal</p>
                     </div>
-                    <button onclick="startGame(${l.id})" class="w-full bg-indigo-600 hover:bg-indigo-500 py-2 rounded-lg text-sm font-medium">Mulai Level</button>
+                    <button onclick="startGame(${Number(l.id)})" class="w-full bg-indigo-600 hover:bg-indigo-500 py-2.5 rounded-xl text-sm font-bold text-white">Mulai Level <span aria-hidden="true">→</span></button>
                 </div>
             `).join('');
 
-            selectEl.innerHTML = levels.map(l => `<option value="${l.id}">${l.title}</option>`).join('');
+            if (selectEl) {
+                selectEl.innerHTML = levels.map(l => `<option value="${Number(l.id)}">${escapeHtml(l.title)}</option>`).join('');
+            }
         }
 
         async function startGame(levelId) {
@@ -290,12 +442,15 @@
             } else {
                 scrambleArea.classList.add('hidden');
                 vocabArea.classList.remove('hidden');
-                vocabArea.innerHTML = (q.options_json || []).map(opt => `
-                    <button onclick="submitAnswer('${opt.replace(/'/g, "\\'")}')"
-                        class="bg-slate-950 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-500 rounded-xl p-4 text-left font-medium transition">
-                        ${opt}
-                    </button>
-                `).join('');
+                vocabArea.replaceChildren();
+                (q.options_json || []).forEach(option => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'lq-answer-option border rounded-xl p-4 text-left font-bold transition';
+                    button.textContent = option;
+                    button.addEventListener('click', () => submitAnswer(option));
+                    vocabArea.appendChild(button);
+                });
             }
 
             timerInterval = setInterval(() => {
@@ -313,11 +468,11 @@
             const bankEl = document.getElementById('word-bank');
 
             selectedEl.innerHTML = selectedWords.length
-                ? selectedWords.map(w => `<span class="bg-indigo-600 px-3 py-1.5 rounded-lg text-sm font-medium">${w}</span>`).join('')
-                : `<span class="text-slate-500 text-sm">Klik kata di bawah untuk menyusun kalimat...</span>`;
+                ? selectedWords.map(w => `<span class="bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-sm font-bold">${escapeHtml(w)}</span>`).join('')
+                : `<span class="lq-muted text-sm">Klik kata di bawah untuk menyusun kalimat...</span>`;
 
             bankEl.innerHTML = currentOptions.map((w, idx) => `
-                <button onclick="pickWord(${idx})" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-sm font-medium">${w}</button>
+                <button onclick="pickWord(${idx})" class="lq-word-bank border rounded-lg px-3 py-1.5 text-sm font-bold">${escapeHtml(w)}</button>
             `).join('');
         }
 
@@ -417,62 +572,76 @@
             document.getElementById('leaderboard-body').innerHTML = rows.length ? rows.map((r, i) => `
                 <tr>
                     <td class="py-3 px-4 font-bold text-indigo-400">#${i + 1}</td>
-                    <td class="py-3 px-4 font-medium">${r.player_name}</td>
-                    <td class="py-3 px-4 text-slate-400">${r.level ? r.level.title : '-'}</td>
-                    <td class="py-3 px-4 font-bold text-emerald-400">${r.score}</td>
-                    <td class="py-3 px-4">${r.correct_count}</td>
-                    <td class="py-3 px-4"><span class="text-xs px-2 py-0.5 rounded ${r.status === 'completed' ? 'bg-emerald-900/50 text-emerald-300' : 'bg-rose-900/50 text-rose-300'}">${r.status}</span></td>
+                    <td class="py-3 px-4 font-bold">${escapeHtml(r.player_name)}</td>
+                    <td class="py-3 px-4 text-slate-500">${escapeHtml(r.level ? r.level.title : '-')}</td>
+                    <td class="py-3 px-4 font-extrabold text-emerald-600">${escapeHtml(r.score)}</td>
+                    <td class="py-3 px-4">${escapeHtml(r.correct_count)}</td>
+                    <td class="py-3 px-4"><span class="text-xs px-2 py-1 rounded-full ${r.status === 'completed' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${escapeHtml(r.status)}</span></td>
                 </tr>
             `).join('') : `<tr><td colspan="6" class="py-6 text-center text-slate-500">Belum ada riwayat skor.</td></tr>`;
         }
 
         // CRUD Admin
         async function loadAdminQuestions() {
+            if (!isTeacher) return;
             const res = await fetch('/questions');
             const rows = await res.json();
             document.getElementById('questions-table-body').innerHTML = rows.map(q => `
                 <tr>
-                    <td class="py-3 px-3"><span class="text-xs uppercase px-2 py-0.5 rounded bg-slate-800">${q.type}</span></td>
-                    <td class="py-3 px-3">${q.prompt_text}</td>
-                    <td class="py-3 px-3 text-emerald-400">${q.correct_answer}</td>
+                    <td class="py-3 px-3"><span class="text-xs uppercase px-2 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold">${escapeHtml(q.type)}</span></td>
+                    <td class="py-3 px-3">${escapeHtml(q.prompt_text)}</td>
+                    <td class="py-3 px-3 text-emerald-700">${escapeHtml(q.correct_answer)}</td>
                     <td class="py-3 px-3">${q.base_points}</td>
                     <td class="py-3 px-3 flex gap-2">
-                        <button onclick='editQuestion(${JSON.stringify(q).replace(/'/g, "&#39;")})' class="text-xs bg-amber-600/80 hover:bg-amber-600 px-2.5 py-1 rounded">Edit</button>
-                        <button onclick="deleteQuestion(${q.id})" class="text-xs bg-rose-600/80 hover:bg-rose-600 px-2.5 py-1 rounded">Hapus</button>
+                        <button data-edit-question="${Number(q.id)}" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-700 px-3 py-1.5 rounded-lg font-bold">Edit</button>
+                        <button data-delete-question="${Number(q.id)}" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 px-3 py-1.5 rounded-lg font-bold">Hapus</button>
                     </td>
                 </tr>
             `).join('');
+
+            document.querySelectorAll('[data-edit-question]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const question = rows.find(row => row.id === Number(button.dataset.editQuestion));
+                    if (question) editQuestion(question);
+                });
+            });
+            document.querySelectorAll('[data-delete-question]').forEach(button => {
+                button.addEventListener('click', () => deleteQuestion(Number(button.dataset.deleteQuestion)));
+            });
         }
 
-        document.getElementById('question-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const id = document.getElementById('q-id').value;
-            const rawOptions = document.getElementById('q-options').value;
-            const payload = {
-                level_id: document.getElementById('q-level').value,
-                type: document.getElementById('q-type').value,
-                prompt_text: document.getElementById('q-prompt').value,
-                correct_answer: document.getElementById('q-answer').value,
-                base_points: parseInt(document.getElementById('q-points').value, 10),
-                options_json: rawOptions ? rawOptions.split(',').map(s => s.trim()).filter(Boolean) : []
-            };
+        const questionForm = document.getElementById('question-form');
+        if (questionForm) {
+            questionForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const id = document.getElementById('q-id').value;
+                const rawOptions = document.getElementById('q-options').value;
+                const payload = {
+                    level_id: document.getElementById('q-level').value,
+                    type: document.getElementById('q-type').value,
+                    prompt_text: document.getElementById('q-prompt').value,
+                    correct_answer: document.getElementById('q-answer').value,
+                    base_points: parseInt(document.getElementById('q-points').value, 10),
+                    options_json: rawOptions ? rawOptions.split(',').map(s => s.trim()).filter(Boolean) : []
+                };
 
-            const url = id ? `/questions/${id}` : '/questions';
-            const method = id ? 'PUT' : 'POST';
+                const url = id ? `/questions/${id}` : '/questions';
+                const method = id ? 'PUT' : 'POST';
 
-            const res = await fetch(url, {
-                method,
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
-                body: JSON.stringify(payload)
+                const res = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    resetQuestionForm();
+                    loadAdminQuestions();
+                } else {
+                    alert('Gagal menyimpan soal. Periksa kembali isian form.');
+                }
             });
-
-            if (res.ok) {
-                resetQuestionForm();
-                loadAdminQuestions();
-            } else {
-                alert('Gagal menyimpan soal. Periksa kembali isian form.');
-            }
-        });
+        }
 
         function editQuestion(q) {
             document.getElementById('form-title').textContent = 'Edit Soal';
