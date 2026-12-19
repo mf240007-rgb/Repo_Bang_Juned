@@ -96,6 +96,24 @@ class GameAndCrudTest extends TestCase
             ->assertJsonCount(1, 'questions');
     }
 
+    public function test_database_seeder_provides_playable_thematic_levels(): void
+    {
+        $this->seed();
+
+        $response = $this->getJson('/game/levels')
+            ->assertOk()
+            ->assertJsonCount(7);
+
+        $this->assertDatabaseHas('levels', ['title' => 'Animals']);
+        $this->assertDatabaseHas('levels', ['title' => 'Adjectives']);
+
+        $this->assertTrue(
+            Level::withCount('questions')
+                ->get()
+                ->every(fn (Level $level) => $level->questions_count > 0)
+        );
+    }
+
     public function test_can_check_answer_via_game_endpoint(): void
     {
         $level = $this->createLevel();
