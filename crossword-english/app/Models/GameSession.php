@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class GameSession extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'player_name',
+        'level_id',
+        'score',
+        'correct_count',
+        'status',
+        'played_at',
+    ];
+
+    protected $casts = [
+        'played_at' => 'datetime',
+    ];
+
+    public function level()
+    {
+        return $this->belongsTo(Level::class);
+    }
+}
