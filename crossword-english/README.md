@@ -15,15 +15,15 @@ Dari folder proyek ini:
 
 ```powershell
 composer install
-Copy-Item .env.example .env
-php artisan key:generate
+if (-not (Test-Path .env)) { Copy-Item .env.example .env; php artisan key:generate }
 if (-not (Test-Path database\database.sqlite)) { New-Item -ItemType File -Path database\database.sqlite }
 php artisan migrate --seed
-php artisan teacher:create
 php artisan serve
 ```
 
-Buat akun guru ketika diminta. Kata sandi harus minimal 12 karakter dan dimasukkan secara tersembunyi. Buka `http://127.0.0.1:8000`; siswa dapat langsung bermain, sedangkan guru masuk melalui tombol **Login Guru** untuk mengelola bank soal. Hanya akun guru yang memiliki akses CRUD.
+Buka `http://127.0.0.1:8000`; siswa dapat langsung bermain. Guru dapat memilih **Login Guru** lalu **Buat akun guru**. Pendaftaran memakai nama pengguna unik dan kata sandi minimal 12 karakter—email tidak diperlukan. Setelah mendaftar, guru langsung masuk dan dapat mengelola bank soal.
+
+Pendaftaran guru saat ini terbuka untuk semua pengunjung. Siapa pun yang membuat akun memperoleh akses CRUD; batasi pendaftaran atau tambahkan persetujuan/invite code sebelum aplikasi digunakan secara publik.
 
 Seeder menyediakan tujuh level tematik dan pertanyaan contoh. Data awal aman untuk di-seed ulang; pertanyaan dengan petunjuk yang sama pada level yang sama akan diperbarui, bukan digandakan.
 

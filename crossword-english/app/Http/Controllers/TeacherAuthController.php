@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,17 +15,22 @@ class TeacherAuthController extends Controller
         return view('teacher-login');
     }
 
+    public function register(): View
+    {
+        return view('teacher-register');
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
+            'name' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
         ]);
 
         if (! Auth::attempt($credentials)) {
             return back()
-                ->withErrors(['email' => 'Email atau kata sandi tidak cocok.'])
-                ->onlyInput('email');
+                ->withErrors(['name' => 'Nama atau kata sandi tidak cocok.'])
+                ->onlyInput('name');
         }
 
         if (! $request->user()->is_teacher) {
@@ -33,13 +39,32 @@ class TeacherAuthController extends Controller
             $request->session()->regenerateToken();
 
             return back()
-                ->withErrors(['email' => 'Akun ini tidak memiliki akses guru.'])
-                ->onlyInput('email');
+                ->withErrors(['name' => 'Akun ini tidak memiliki akses guru.'])
+                ->onlyInput('name');
         }
 
         $request->session()->regenerate();
 
         return redirect()->intended('/');
+    }
+
+    public function storeRegistration(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255', 'unique:users,name'],
+            'password' => ['required', 'string', 'min:12', 'confirmed'],
+        ]);
+
+        $teacher = User::create([
+            'name' => $validated['name'],
+            'password' => $validated['password'],
+            'is_teacher' => true,
+        ]);
+
+        Auth::login($teacher);
+        $request->session()->regenerate();
+
+        return redirect()->route('home');
     }
 
     public function destroy(Request $request): RedirectResponse

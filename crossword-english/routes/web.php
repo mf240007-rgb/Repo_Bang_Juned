@@ -9,10 +9,16 @@ Route::get('/', function () {
     return view('game');
 })->name('home');
 
-Route::get('/teacher/login', [TeacherAuthController::class, 'create'])->name('login');
-Route::post('/teacher/login', [TeacherAuthController::class, 'store'])
-    ->middleware('throttle:6,1')
-    ->name('teacher.login.store');
+Route::middleware('guest')->group(function () {
+    Route::get('/teacher/login', [TeacherAuthController::class, 'create'])->name('login');
+    Route::post('/teacher/login', [TeacherAuthController::class, 'store'])
+        ->middleware('throttle:6,1')
+        ->name('teacher.login.store');
+    Route::get('/teacher/register', [TeacherAuthController::class, 'register'])->name('teacher.register');
+    Route::post('/teacher/register', [TeacherAuthController::class, 'storeRegistration'])
+        ->middleware('throttle:6,1')
+        ->name('teacher.register.store');
+});
 
 Route::post('/teacher/logout', [TeacherAuthController::class, 'destroy'])
     ->middleware(['auth', 'teacher'])

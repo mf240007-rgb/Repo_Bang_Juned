@@ -135,7 +135,7 @@ class GameAndCrudTest extends TestCase
         $teacher = $this->createTeacher();
 
         $this->post(route('teacher.login.store'), [
-            'email' => $teacher->email,
+            'name' => $teacher->name,
             'password' => 'secure-password',
         ])->assertRedirect(route('home'));
 
@@ -158,13 +158,60 @@ class GameAndCrudTest extends TestCase
 
         $this->from(route('login'))
             ->post(route('teacher.login.store'), [
-                'email' => 'player@example.test',
+                'name' => 'Player',
                 'password' => 'player-password',
             ])
             ->assertRedirect(route('login'))
-            ->assertSessionHasErrors('email');
+            ->assertSessionHasErrors('name');
 
         $this->assertGuest();
+    }
+
+    public function test_teacher_can_register_with_username_and_password_without_email(): void
+    {
+        $this->post(route('teacher.register.store'), [
+            'name' => 'New Teacher',
+            'password' => 'a-very-secure-password',
+            'password_confirmation' => 'a-very-secure-password',
+        ])->assertRedirect(route('home'));
+
+        $teacher = User::where('name', 'New Teacher')->firstOrFail();
+
+        $this->assertAuthenticatedAs($teacher);
+        $this->assertTrue($teacher->is_teacher);
+        $this->assertNull($teacher->email);
+        $this->assertNotSame('a-very-secure-password', $teacher->password);
+    }
+
+    public function test_teacher_registration_rejects_duplicate_names_and_weak_passwords(): void
+    {
+        $this->createTeacher();
+
+        $this->from(route('teacher.register'))
+            ->post(route('teacher.register.store'), [
+                'name' => 'Teacher',
+                'password' => 'short',
+                'password_confirmation' => 'different',
+            ])
+            ->assertRedirect(route('teacher.register'))
+            ->assertSessionHasErrors(['name', 'password']);
+
+        $this->assertGuest();
+    }
+
+    public function test_login_and_registration_pages_use_username_instead_of_email(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Nama pengguna')
+            ->assertSee(route('teacher.register'))
+            ->assertDontSee('Email guru');
+
+        $this->get(route('teacher.register'))
+            ->assertOk()
+            ->assertSee('Nama pengguna')
+            ->assertSee('Ulangi kata sandi')
+            ->assertDontSee('type="email"', false);
     }
 
     public function test_can_fetch_levels_and_questions_for_game(): void

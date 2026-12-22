@@ -144,7 +144,7 @@
 
         <section class="form-panel">
             <h2>Selamat datang</h2>
-            <p class="form-intro">Masuk dengan akun guru untuk mengelola bank soal.</p>
+            <p class="form-intro">Masuk dengan nama pengguna dan kata sandi akun guru.</p>
 
             @if ($errors->any())
                 <div class="error" role="alert">{{ $errors->first() }}</div>
@@ -153,8 +153,8 @@
             <form method="POST" action="{{ route('teacher.login.store') }}">
                 @csrf
                 <div class="field">
-                    <label for="email">Email guru</label>
-                    <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" required autofocus>
+                    <label for="name">Nama pengguna</label>
+                    <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="username" maxlength="255" required autofocus>
                 </div>
                 <div class="field">
                     <label for="password">Kata sandi</label>
@@ -163,6 +163,13 @@
                 <button class="submit" type="submit">Masuk ke dashboard <span aria-hidden="true">→</span></button>
             </form>
 
+            <p style="margin: 22px 0 0; color: #778198; text-align: center; font-size: 13px;">
+                Belum punya akun?
+                <a href="{{ route('teacher.register') }}" style="color: #514ecb; font-weight: 800; text-decoration: none;">Buat akun guru</a>
+            </p>
+            <p style="margin: 8px 0 0; color: #929aae; text-align: center; font-size: 11px; line-height: 1.5;">
+                Pendaftaran terbuka. Setiap akun baru memiliki akses untuk mengelola bank soal.
+            </p>
             <a class="back-link" href="{{ route('home') }}">← Kembali ke halaman permainan</a>
         </section>
     </main>

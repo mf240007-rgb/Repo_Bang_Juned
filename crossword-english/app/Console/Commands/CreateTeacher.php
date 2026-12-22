@@ -15,18 +15,15 @@ class CreateTeacher extends Command
     public function handle(): int
     {
         $name = $this->ask('Nama guru');
-        $email = $this->ask('Email guru');
         $password = $this->secret('Kata sandi (minimal 12 karakter)');
         $passwordConfirmation = $this->secret('Ulangi kata sandi');
 
         $validator = Validator::make([
             'name' => $name,
-            'email' => $email,
             'password' => $password,
             'password_confirmation' => $passwordConfirmation,
         ], [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'name' => ['required', 'string', 'max:255', 'unique:users,name'],
             'password' => ['required', 'string', 'min:12', 'confirmed'],
         ]);
 
@@ -38,12 +35,11 @@ class CreateTeacher extends Command
 
         User::create([
             'name' => $name,
-            'email' => $email,
             'password' => $password,
             'is_teacher' => true,
         ]);
 
-        $this->info("Akun guru {$email} berhasil dibuat.");
+        $this->info("Akun guru {$name} berhasil dibuat.");
 
         return self::SUCCESS;
     }
