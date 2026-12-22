@@ -32,4 +32,9 @@ class GameSession extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function questionAttempts()
+    {
+        return $this->hasMany(GameQuestionAttempt::class)->orderBy('question_number');
+    }
 }

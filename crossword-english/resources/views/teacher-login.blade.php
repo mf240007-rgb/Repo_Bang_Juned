@@ -144,7 +144,7 @@
 
         <section class="form-panel">
             <h2>Selamat datang</h2>
-            <p class="form-intro">Masuk dengan nama pengguna dan kata sandi akun guru.</p>
+            <p class="form-intro">Masuk dengan nama pengguna dan kata sandi yang diberikan pihak sekolah.</p>
 
             @if ($errors->any())
                 <div class="error" role="alert">{{ $errors->first() }}</div>
@@ -163,14 +163,10 @@
                 <button class="submit" type="submit">Masuk ke dashboard <span aria-hidden="true">→</span></button>
             </form>
 
-            <p style="margin: 22px 0 0; color: #778198; text-align: center; font-size: 13px;">
-                Belum punya akun?
-                <a href="{{ route('teacher.register') }}" style="color: #514ecb; font-weight: 800; text-decoration: none;">Buat akun guru</a>
+            <p style="margin: 22px 0 0; color: #929aae; text-align: center; font-size: 12px; line-height: 1.5;">
+                Belum memiliki akun? Hubungi pihak sekolah untuk mendapatkan akses.
             </p>
-            <p style="margin: 8px 0 0; color: #929aae; text-align: center; font-size: 11px; line-height: 1.5;">
-                Pendaftaran terbuka. Setiap akun baru memiliki akses untuk mengelola bank soal.
-            </p>
-            <a class="back-link" href="{{ route('home') }}">← Kembali ke halaman permainan</a>
+            <a class="back-link" href="{{ route('home') }}">← Kembali ke pilihan login</a>
         </section>
     </main>
 </body>

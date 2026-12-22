@@ -125,10 +125,10 @@
                 <h1 class="lq-brand-title text-lg font-extrabold tracking-tight">LexiQuest <span class="text-xs font-semibold">English game</span></h1>
             </div>
             <div class="flex gap-2">
-                <button onclick="switchTab('play')" id="tab-play" class="lq-nav-button px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white">Main Game</button>
-                <button onclick="switchTab('leaderboard')" id="tab-leaderboard" class="lq-nav-button px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Leaderboard</button>
                 @if (auth()->check() && auth()->user()->is_teacher)
-                    <button onclick="switchTab('admin')" id="tab-admin" class="lq-nav-button px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Kelola Soal</button>
+                    <button onclick="switchTab('admin')" id="tab-admin" class="lq-nav-button px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white">Kelola Soal</button>
+                    <button onclick="switchTab('leaderboard')" id="tab-leaderboard" class="lq-nav-button px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Leaderboard</button>
+                    <button onclick="switchTab('student-reports')" id="tab-student-reports" class="lq-nav-button px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Data Siswa</button>
                     <form method="POST" action="{{ route('teacher.logout') }}" class="inline-flex items-center">
                         @csrf
                         <button type="submit" class="lq-nav-button px-3 py-2 rounded-xl text-sm font-bold text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Keluar dari akun guru">
@@ -136,6 +136,8 @@
                         </button>
                     </form>
                 @elseif (auth()->check())
+                    <button onclick="switchTab('play')" id="tab-play" class="lq-nav-button px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white">Main Game</button>
+                    <button onclick="switchTab('leaderboard')" id="tab-leaderboard" class="lq-nav-button px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Leaderboard</button>
                     <span class="inline-flex items-center px-3 py-2 text-sm font-bold text-slate-600">
                         {{ auth()->user()->name }} · Siswa
                     </span>
@@ -160,21 +162,27 @@
     <main class="lq-shell mx-auto px-5 py-7">
         <header class="lq-hero">
             <div class="lq-hero-copy">
-                <span class="lq-hero-kicker">Learn · Play · Grow</span>
-                <h2>English can be an adventure.</h2>
-                <p>Asah kosakata dan susun kalimat sambil mengumpulkan skor.</p>
+                @if (auth()->user()->is_teacher)
+                    <span class="lq-hero-kicker">Teacher workspace</span>
+                    <h2>Dashboard Guru</h2>
+                    <p>Kelola soal, lihat leaderboard, dan pantau hasil belajar siswa.</p>
+                @else
+                    <span class="lq-hero-kicker">Learn · Play · Grow</span>
+                    <h2>English can be an adventure.</h2>
+                    <p>Asah kosakata dan susun kalimat sambil mengumpulkan skor.</p>
+                @endif
             </div>
             <div class="lq-hero-art" aria-hidden="true">📚</div>
         </header>
 
         <!-- ================= TAB 1: MAIN GAME ================= -->
-        <section id="view-play" class="space-y-6">
+        <section id="view-play" class="space-y-6 {{ auth()->user()->is_teacher ? 'hidden' : '' }}">
             <!-- Setup Awal -->
             <div id="game-lobby" class="lq-card border rounded-2xl p-6 sm:p-8 space-y-6">
                 <div>
                     <span class="text-xs font-extrabold uppercase tracking-widest text-indigo-500">Pilih petualanganmu</span>
-                    <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-800">Pilih level & mulai bermain</h2>
-                    <p class="lq-muted text-sm mt-1">Uji kemampuan kosakata dan susun kalimat bahasa Inggris kamu.</p>
+                    <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-800">Pilih tingkat kesulitan</h2>
+                    <p class="lq-muted text-sm mt-1">Pilih Easy, Medium, atau Hard untuk melihat permainan yang tersedia.</p>
                 </div>
 
                 <div>
@@ -188,7 +196,7 @@
                     @endif
                 </div>
 
-                <div id="levels-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div id="levels-list" class="grid grid-cols-1 md:grid-cols-2 gap-4" aria-live="polite">
                     <p class="lq-muted text-sm">Memuat daftar level...</p>
                 </div>
             </div>
@@ -275,6 +283,40 @@
                 </table>
             </div>
         </section>
+
+        @if (auth()->user()->is_teacher)
+        <section id="view-student-reports" class="lq-card hidden border rounded-2xl p-6 sm:p-8 space-y-4">
+            <div>
+                <span class="text-xs font-extrabold uppercase tracking-widest text-indigo-500">Student progress</span>
+                <h2 class="mt-1 text-2xl font-extrabold text-slate-800">Data hasil permainan siswa</h2>
+                <p class="lq-muted mt-1 text-sm">Lihat ringkasan benar/salah dan rincian jawaban setiap soal.</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-500 text-sm">
+                            <th class="py-3 px-3">Siswa</th>
+                            <th class="py-3 px-3">Level</th>
+                            <th class="py-3 px-3">Waktu</th>
+                            <th class="py-3 px-3">Skor</th>
+                            <th class="py-3 px-3">Hasil</th>
+                            <th class="py-3 px-3">Rincian jawaban</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-reports-body" class="divide-y divide-slate-100 text-sm">
+                        <tr><td colspan="6" class="py-6 text-center lq-muted">Memuat data siswa...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="flex items-center justify-between gap-3 text-sm">
+                <button id="reports-previous" type="button" onclick="loadStudentReports(currentReportsPage - 1)"
+                    class="lq-word-bank border rounded-lg px-3 py-2 font-bold disabled:opacity-40" disabled>Sebelumnya</button>
+                <span id="reports-page" class="lq-muted"></span>
+                <button id="reports-next" type="button" onclick="loadStudentReports(currentReportsPage + 1)"
+                    class="lq-word-bank border rounded-lg px-3 py-2 font-bold disabled:opacity-40" disabled>Berikutnya</button>
+            </div>
+        </section>
+        @endif
 
         <!-- ================= TAB 3: CRUD BANK SOAL ================= -->
         @if (auth()->check() && auth()->user()->is_teacher)
@@ -372,9 +414,16 @@
         let timerInterval = null;
         let selectedWords = [];
         let currentOptions = [];
+        let availableLevels = [];
+        let selectedDifficulty = null;
+        let questionAttempts = [];
+        let isSubmittingAnswer = false;
+        let currentReportsPage = 1;
 
         function switchTab(tab) {
-            const tabs = isTeacher ? ['play', 'leaderboard', 'admin'] : ['play', 'leaderboard'];
+            const tabs = isTeacher
+                ? ['admin', 'leaderboard', 'student-reports']
+                : ['play', 'leaderboard'];
             if (!tabs.includes(tab)) return;
             tabs.forEach(t => {
                 document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
@@ -386,6 +435,7 @@
             if (tab === 'leaderboard') loadLeaderboard();
             if (tab === 'admin' && isTeacher) { loadLevels(); loadAdminQuestions(); }
             if (tab === 'play') loadLevels();
+            if (tab === 'student-reports' && isTeacher) loadStudentReports();
         }
 
         async function loadLevels() {
@@ -393,24 +443,76 @@
             const levels = await res.json();
             const listEl = document.getElementById('levels-list');
             const selectEl = document.getElementById('q-level');
+            availableLevels = levels;
 
-            listEl.innerHTML = levels.map(l => `
-                <div class="lq-level-card rounded-2xl p-5 flex flex-col justify-between gap-4">
-                    <div>
-                        <div class="flex justify-between items-center mb-1">
-                            <h3 class="font-extrabold text-lg text-slate-800">${escapeHtml(l.title)}</h3>
-                            <span class="text-xs uppercase px-2 py-1 rounded-full bg-indigo-50 text-indigo-600 font-bold">${escapeHtml(l.difficulty)}</span>
-                        </div>
-                        <p class="lq-muted text-sm">${escapeHtml(l.description)}</p>
-                        <p class="lq-subtle text-xs mt-2">${escapeHtml(l.questions_count)} soal · ${escapeHtml(l.time_limit)} detik/soal</p>
-                    </div>
-                    <button onclick="startGame(${Number(l.id)})" class="w-full bg-indigo-600 hover:bg-indigo-500 py-2.5 rounded-xl text-sm font-bold text-white">Mulai Level <span aria-hidden="true">→</span></button>
-                </div>
-            `).join('');
+            if (selectedDifficulty) {
+                showLevelsByDifficulty(selectedDifficulty);
+            } else {
+                renderDifficultyChoices();
+            }
 
             if (selectEl) {
                 selectEl.innerHTML = levels.map(l => `<option value="${Number(l.id)}">${escapeHtml(l.title)}</option>`).join('');
             }
+        }
+
+        function renderDifficultyChoices() {
+            const difficulties = [
+                { value: 'easy', label: 'Easy', description: 'Mulai dari permainan dasar.' },
+                { value: 'medium', label: 'Medium', description: 'Tantang kemampuanmu lebih jauh.' },
+                { value: 'hard', label: 'Hard', description: 'Coba tantangan paling sulit.' }
+            ];
+
+            document.getElementById('levels-list').innerHTML = difficulties.map(difficulty => {
+                const count = availableLevels.filter(level =>
+                    String(level.difficulty).toLowerCase() === difficulty.value
+                ).length;
+
+                return `
+                    <button type="button" onclick="showLevelsByDifficulty('${difficulty.value}')"
+                        class="lq-level-card rounded-2xl p-5 text-left hover:border-indigo-300 focus:outline-none focus:ring-4 focus:ring-indigo-100">
+                        <span class="flex items-center justify-between gap-3">
+                            <span class="font-extrabold text-lg text-slate-800">${difficulty.label}</span>
+                            <span class="text-xs uppercase px-2 py-1 rounded-full bg-indigo-50 text-indigo-600 font-bold">${count} permainan</span>
+                        </span>
+                        <span class="lq-muted block mt-2 text-sm">${difficulty.description}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function showLevelsByDifficulty(difficulty) {
+            selectedDifficulty = difficulty;
+            const label = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+            const levels = availableLevels.filter(level =>
+                String(level.difficulty).toLowerCase() === difficulty
+            );
+            const listEl = document.getElementById('levels-list');
+
+            listEl.innerHTML = `
+                <div class="col-span-full">
+                    <button type="button" onclick="backToDifficultyChoices()"
+                        class="mb-2 text-sm font-bold text-indigo-600 hover:text-indigo-500">
+                        ← Kembali pilih tingkat kesulitan
+                    </button>
+                    <h3 class="mb-4 text-xl font-extrabold text-slate-800">${label}</h3>
+                </div>
+                ${levels.length ? levels.map(level => `
+                    <div class="lq-level-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+                        <div>
+                            <h3 class="font-extrabold text-lg text-slate-800">${escapeHtml(level.title)}</h3>
+                            <p class="lq-muted text-sm mt-1">${escapeHtml(level.description)}</p>
+                            <p class="lq-subtle text-xs mt-2">${escapeHtml(level.questions_count)} soal · ${escapeHtml(level.time_limit)} detik/soal</p>
+                        </div>
+                        <button onclick="startGame(${Number(level.id)})" class="w-full bg-indigo-600 hover:bg-indigo-500 py-2.5 rounded-xl text-sm font-bold text-white">Mulai Level <span aria-hidden="true">→</span></button>
+                    </div>
+                `).join('') : '<p class="lq-muted col-span-full text-sm">Belum ada permainan untuk tingkat kesulitan ini.</p>'}
+            `;
+        }
+
+        function backToDifficultyChoices() {
+            selectedDifficulty = null;
+            renderDifficultyChoices();
         }
 
         async function startGame(levelId) {
@@ -424,6 +526,7 @@
             currentLevel = data.level;
             questions = data.questions;
             currentIndex = 0; score = 0; lives = 3; streak = 0; correctCount = 0;
+            questionAttempts = [];
 
             document.getElementById('game-lobby').classList.add('hidden');
             document.getElementById('game-result').classList.add('hidden');
@@ -433,6 +536,7 @@
 
         function showQuestion() {
             clearInterval(timerInterval);
+            isSubmittingAnswer = false;
             document.getElementById('game-feedback').classList.add('hidden');
 
             const q = questions[currentIndex];
@@ -508,8 +612,11 @@
         }
 
         async function submitAnswer(answer) {
+            if (isSubmittingAnswer) return;
+            isSubmittingAnswer = true;
             clearInterval(timerInterval);
             const q = questions[currentIndex];
+            const remainingTime = Math.max(0, timeLeft);
 
             const res = await fetch('/game/check-answer', {
                 method: 'POST',
@@ -517,13 +624,25 @@
                 body: JSON.stringify({
                     question_id: q.id,
                     answer,
-                    remaining_time: Math.max(0, timeLeft),
+                    remaining_time: remainingTime,
                     current_lives: lives,
                     current_streak: streak
                 })
             });
 
+            if (!res.ok) {
+                isSubmittingAnswer = false;
+                alert('Jawaban gagal diperiksa. Silakan coba lagi.');
+                return;
+            }
+
             const data = await res.json();
+            questionAttempts.push({
+                question_id: Number(q.id),
+                question_number: currentIndex + 1,
+                answer: answer ?? '',
+                remaining_time: remainingTime
+            });
             score += data.points_earned;
             lives = data.lives;
             streak = data.streak;
@@ -556,7 +675,7 @@
 
         async function finishGame(status) {
             const playerName = document.getElementById('player-name').value.trim();
-            await fetch('/game/finish', {
+            const res = await fetch('/game/finish', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
                 body: JSON.stringify({
@@ -564,16 +683,21 @@
                     level_id: currentLevel.id,
                     score,
                     correct_count: correctCount,
-                    status
+                    status,
+                    answers: questionAttempts
                 })
             });
+
+            if (!res.ok) alert('Hasil permainan gagal disimpan. Periksa koneksi sebelum bermain kembali.');
 
             document.getElementById('game-arena').classList.add('hidden');
             document.getElementById('game-result').classList.remove('hidden');
             document.getElementById('result-title').textContent = status === 'completed' ? 'Stage Clear! 🎉' : 'Game Over 😢';
-            document.getElementById('result-subtitle').textContent = status === 'completed'
-                ? 'Hebat! Semua soal berhasil diselesaikan dan skor sudah tersimpan.'
-                : 'Nyawa habis. Jangan menyerah, coba lagi untuk pecahkan rekor!';
+            document.getElementById('result-subtitle').textContent = !res.ok
+                ? 'Hasil permainan tidak tersimpan. Silakan hubungi guru sebelum bermain kembali.'
+                : status === 'completed'
+                    ? 'Hebat! Semua soal berhasil diselesaikan dan skor sudah tersimpan.'
+                    : 'Nyawa habis. Jangan menyerah, coba lagi untuk pecahkan rekor!';
             document.getElementById('result-score').textContent = score;
             document.getElementById('result-correct').textContent = `${correctCount} / ${questions.length}`;
         }
@@ -597,6 +721,64 @@
                     <td class="py-3 px-4"><span class="text-xs px-2 py-1 rounded-full ${r.status === 'completed' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${escapeHtml(r.status)}</span></td>
                 </tr>
             `).join('') : `<tr><td colspan="6" class="py-6 text-center text-slate-500">Belum ada riwayat skor.</td></tr>`;
+        }
+
+        async function loadStudentReports(page = 1) {
+            if (!isTeacher) return;
+
+            const body = document.getElementById('student-reports-body');
+            body.innerHTML = '<tr><td colspan="6" class="py-6 text-center lq-muted">Memuat data siswa...</td></tr>';
+
+            const res = await fetch(`/game/student-reports?page=${Number(page)}`);
+            if (!res.ok) {
+                body.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-rose-600">Data siswa gagal dimuat.</td></tr>';
+                return;
+            }
+
+            const result = await res.json();
+            currentReportsPage = result.current_page;
+            body.innerHTML = result.data.length ? result.data.map(session => {
+                const attempts = session.question_attempts || [];
+                const correctCount = attempts.filter(attempt => attempt.is_correct).length;
+                const wrongCount = attempts.length - correctCount;
+                const answerDetails = attempts.length
+                    ? `<details class="min-w-[280px]">
+                        <summary class="cursor-pointer font-bold text-indigo-600">${correctCount} benar · ${wrongCount} salah</summary>
+                        <div class="mt-3 space-y-3">
+                            ${attempts.map(attempt => `
+                                <div class="rounded-lg border border-slate-200 p-3">
+                                    <p class="font-bold ${attempt.is_correct ? 'text-emerald-700' : 'text-rose-700'}">
+                                        Soal ${escapeHtml(attempt.question_number)} · ${attempt.is_correct ? 'Benar' : 'Salah'}
+                                    </p>
+                                    <p class="mt-1 text-slate-700">${escapeHtml(attempt.question_text)}</p>
+                                    <p class="mt-1 text-slate-500">Jawaban siswa: ${escapeHtml(attempt.submitted_answer || 'Tidak menjawab')}</p>
+                                    ${attempt.is_correct ? '' : `<p class="text-emerald-700">Jawaban benar: ${escapeHtml(attempt.correct_answer)}</p>`}
+                                    <p class="mt-1 text-xs text-slate-400">Waktu menjawab: ${escapeHtml(attempt.time_spent_seconds)} detik</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </details>`
+                    : `<span class="text-xs text-slate-400">${escapeHtml(session.correct_count)} benar · rincian tidak tersedia untuk sesi lama</span>`;
+
+                return `
+                    <tr class="align-top">
+                        <td class="py-3 px-3 font-bold">${escapeHtml(session.user?.name || session.player_name)}</td>
+                        <td class="py-3 px-3">
+                            <span class="font-bold">${escapeHtml(session.level?.title || '-')}</span>
+                            <span class="block text-xs uppercase text-indigo-500">${escapeHtml(session.level?.difficulty || '')}</span>
+                        </td>
+                        <td class="py-3 px-3 text-slate-500">${escapeHtml(new Date(session.played_at).toLocaleString('id-ID'))}</td>
+                        <td class="py-3 px-3 font-extrabold text-emerald-700">${escapeHtml(session.score)}</td>
+                        <td class="py-3 px-3">${attempts.length ? `${correctCount} benar · ${wrongCount} salah` : escapeHtml(session.correct_count)}</td>
+                        <td class="py-3 px-3">${answerDetails}</td>
+                    </tr>
+                `;
+            }).join('') : '<tr><td colspan="6" class="py-6 text-center lq-muted">Belum ada riwayat permainan siswa.</td></tr>';
+
+            document.getElementById('reports-page').textContent =
+                `Halaman ${result.current_page} dari ${result.last_page}`;
+            document.getElementById('reports-previous').disabled = result.current_page <= 1;
+            document.getElementById('reports-next').disabled = result.current_page >= result.last_page;
         }
 
         // CRUD Admin
@@ -688,7 +870,7 @@
         }
 
         // Init
-        loadLevels();
+        switchTab(isTeacher ? 'admin' : 'play');
     </script>
 </body>
 </html>

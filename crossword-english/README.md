@@ -9,10 +9,10 @@ LexiQuest adalah game belajar bahasa Inggris berbasis Laravel. Pemain memilih le
 - MySQL untuk penggunaan/hosting; SQLite in-memory untuk tes
 - Blade dan Tailwind CSS
 
-## Menjalankan secara lokal dengan XAMPP
+## Menjalankan secara lokal dengan Laragon
 
-1. Buka XAMPP Control Panel dan jalankan **MySQL**. Jalankan Apache juga bila ingin membuka phpMyAdmin, kemudian buat database bernama `lexiquest` (collation `utf8mb4_unicode_ci`).
-2. Pastikan `.env` memakai pengaturan MySQL berikut. Sesuaikan kata sandi jika MySQL XAMPP Anda menggunakannya:
+1. Jalankan **MySQL** dari Laragon, buka phpMyAdmin, lalu buat database bernama `lexiquest` dengan collation `utf8mb4_unicode_ci`.
+2. Pastikan `.env` memakai pengaturan MySQL berikut. Sesuaikan username atau kata sandi jika konfigurasi MySQL Laragon Anda berbeda:
 
 ```env
 DB_CONNECTION=mysql
@@ -33,9 +33,11 @@ php artisan migrate --seed
 php artisan serve
 ```
 
-Buka `http://127.0.0.1:8000`; pengunjung dapat bermain tanpa akun, sedangkan siswa dapat memilih **Login Siswa** untuk mendaftar atau masuk. Pendaftaran siswa memakai nama pengguna unik dan kata sandi minimal 12 karakter. Siswa yang masuk akan menyimpan skor dengan akun mereka. Guru dapat memilih **Login Guru** lalu **Buat akun guru**. Email tidak diperlukan.
+Buka `http://127.0.0.1:8000`; halaman awal meminta pengguna memilih login sebagai guru atau siswa. Pengguna harus masuk sebelum membuka permainan. Siswa dapat memilih **Login sebagai siswa** untuk mendaftar atau masuk; pendaftaran memakai nama pengguna unik dan kata sandi minimal 12 karakter. Skor siswa yang masuk akan tersimpan pada akun mereka.
 
-Pendaftaran guru saat ini terbuka untuk semua pengunjung. Siapa pun yang membuat akun memperoleh akses CRUD; batasi pendaftaran atau tambahkan persetujuan/invite code sebelum aplikasi digunakan secara publik.
+Akun guru hanya dapat dibuat oleh pihak sekolah atau pengelola aplikasi. Gunakan `php artisan teacher:create` untuk membuat akun secara internal; command ini meminta nama pengguna dan kata sandi (minimal 12 karakter). Guru kemudian masuk melalui **Login sebagai guru**. Email tidak diperlukan.
+
+Dashboard guru menyediakan **Kelola Soal**, **Leaderboard**, dan **Data Siswa**. Rincian jawaban per nomor dan waktu menjawab mulai disimpan untuk permainan yang diselesaikan setelah migrasi fitur ini; riwayat permainan lama hanya memiliki ringkasan skor.
 
 Seeder menyediakan tujuh level tematik dan pertanyaan contoh. Data awal aman untuk di-seed ulang; pertanyaan dengan petunjuk yang sama pada level yang sama akan diperbarui, bukan digandakan.
 

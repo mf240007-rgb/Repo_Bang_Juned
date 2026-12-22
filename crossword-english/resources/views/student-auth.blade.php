@@ -117,7 +117,7 @@
         @else
             <a class="switch-link" href="{{ route('student.register') }}">Belum punya akun? Daftar sebagai siswa</a>
         @endif
-        <a class="back-link" href="{{ route('home') }}">← Kembali ke permainan</a>
+        <a class="back-link" href="{{ route('home') }}">← Kembali ke pilihan login</a>
     </main>
 </body>
 </html>

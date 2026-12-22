@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,11 +12,6 @@ class TeacherAuthController extends Controller
     public function create(): View
     {
         return view('teacher-login');
-    }
-
-    public function register(): View
-    {
-        return view('teacher-register');
     }
 
     public function store(Request $request): RedirectResponse
@@ -46,25 +40,6 @@ class TeacherAuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()->intended('/');
-    }
-
-    public function storeRegistration(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'unique:users,name'],
-            'password' => ['required', 'string', 'min:12', 'confirmed'],
-        ]);
-
-        $teacher = User::create([
-            'name' => $validated['name'],
-            'password' => $validated['password'],
-            'is_teacher' => true,
-        ]);
-
-        Auth::login($teacher);
-        $request->session()->regenerate();
-
-        return redirect()->route('home');
     }
 
     public function destroy(Request $request): RedirectResponse
