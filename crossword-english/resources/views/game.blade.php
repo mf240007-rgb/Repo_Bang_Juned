@@ -135,7 +135,20 @@
                             {{ auth()->user()->name }} · Keluar
                         </button>
                     </form>
+                @elseif (auth()->check())
+                    <span class="inline-flex items-center px-3 py-2 text-sm font-bold text-slate-600">
+                        {{ auth()->user()->name }} · Siswa
+                    </span>
+                    <form method="POST" action="{{ route('student.logout') }}" class="inline-flex items-center">
+                        @csrf
+                        <button type="submit" class="lq-nav-button px-3 py-2 rounded-xl text-sm font-bold text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Keluar dari akun siswa">
+                            Keluar
+                        </button>
+                    </form>
                 @else
+                    <a href="{{ route('student.login') }}" class="lq-nav-button inline-flex items-center px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-600 hover:border-indigo-200 hover:text-indigo-600">
+                        Login Siswa
+                    </a>
                     <a href="{{ route('login') }}" class="lq-nav-button inline-flex items-center px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-600 hover:border-indigo-200 hover:text-indigo-600">
                         Login Guru
                     </a>
@@ -167,7 +180,12 @@
                 <div>
                     <label class="lq-label block text-sm font-bold mb-2" for="player-name">Nama pemain</label>
                     <input type="text" id="player-name" placeholder="Masukkan nama kamu..." maxlength="100"
+                        value="{{ auth()->check() && !auth()->user()->is_teacher ? auth()->user()->name : '' }}"
+                        {{ auth()->check() && !auth()->user()->is_teacher ? 'readonly' : '' }}
                         class="lq-input w-full max-w-sm border rounded-xl px-4 py-3 focus:outline-none">
+                    @if (auth()->check() && !auth()->user()->is_teacher)
+                        <p class="lq-muted mt-2 text-xs">Skor permainan akan tersimpan pada akun siswa ini.</p>
+                    @endif
                 </div>
 
                 <div id="levels-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">

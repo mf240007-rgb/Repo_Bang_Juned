@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\StudentAuthController;
 use App\Http\Controllers\TeacherAuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,7 +19,19 @@ Route::middleware('guest')->group(function () {
     Route::post('/teacher/register', [TeacherAuthController::class, 'storeRegistration'])
         ->middleware('throttle:6,1')
         ->name('teacher.register.store');
+    Route::get('/student/login', [StudentAuthController::class, 'create'])->name('student.login');
+    Route::post('/student/login', [StudentAuthController::class, 'store'])
+        ->middleware('throttle:6,1')
+        ->name('student.login.store');
+    Route::get('/student/register', [StudentAuthController::class, 'register'])->name('student.register');
+    Route::post('/student/register', [StudentAuthController::class, 'storeRegistration'])
+        ->middleware('throttle:6,1')
+        ->name('student.register.store');
 });
+
+Route::post('/student/logout', [StudentAuthController::class, 'destroy'])
+    ->middleware(['auth', 'student'])
+    ->name('student.logout');
 
 Route::post('/teacher/logout', [TeacherAuthController::class, 'destroy'])
     ->middleware(['auth', 'teacher'])

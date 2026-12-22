@@ -7,6 +7,7 @@ use App\Models\Level;
 use App\Models\Question;
 use App\Services\GameEngineService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class GameController extends Controller
 {
@@ -81,14 +82,27 @@ class GameController extends Controller
     public function finish(Request $request)
     {
         $validated = $request->validate([
-            'player_name' => 'required|string|max:100',
+            'player_name' => [
+                'nullable',
+                'string',
+                'max:100',
+                Rule::requiredIf(! $request->user() || $request->user()->is_teacher),
+            ],
             'level_id' => 'required|exists:levels,id',
             'score' => 'required|integer|min:0',
             'correct_count' => 'required|integer|min:0',
             'status' => 'required|in:completed,game_over',
         ]);
 
-        $session = GameSession::create($validated);
+        $student = $request->user() && ! $request->user()->is_teacher
+            ? $request->user()
+            : null;
+
+        $session = GameSession::create([
+            ...$validated,
+            'player_name' => $student?->name ?? $validated['player_name'],
+            'user_id' => $student?->id,
+        ]);
 
         return response()->json([
             'message' => 'Skor berhasil disimpan',
