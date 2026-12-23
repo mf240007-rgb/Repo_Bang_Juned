@@ -13,6 +13,8 @@ use Illuminate\Validation\Rule;
 
 class GameController extends Controller
 {
+    private const QUESTIONS_PER_SESSION = 5;
+
     public function __construct(protected GameEngineService $engine) {}
 
     // Ambil daftar level untuk halaman utama
@@ -24,13 +26,23 @@ class GameController extends Controller
     // Ambil soal berdasarkan level
     public function questions(Level $level)
     {
-        $questions = $level->questions()->inRandomOrder()->get()->map(function ($q) {
+        $questions = $level->questions()
+            ->inRandomOrder()
+            ->limit(self::QUESTIONS_PER_SESSION)
+            ->get();
+
+        if ($questions->count() < self::QUESTIONS_PER_SESSION) {
+            return response()->json([
+                'message' => 'Level ini membutuhkan minimal 5 soal sebelum bisa dimainkan.',
+            ], 422);
+        }
+
+        $questions = $questions->map(function ($q) {
             return [
                 'id' => $q->id,
                 'type' => $q->type,
                 'prompt_text' => $q->prompt_text,
                 'options_json' => $q->options_json,
-                'base_points' => $q->base_points,
             ];
         });
 
@@ -58,10 +70,7 @@ class GameController extends Controller
         );
 
         $pointsEarned = $this->engine->calculateScore(
-            $isCorrect,
-            $question->base_points,
-            $validated['remaining_time'],
-            $validated['current_streak']
+            $isCorrect
         );
 
         $state = $this->engine->updatePlayerState(

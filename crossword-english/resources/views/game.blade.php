@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>LexiQuest — English Learning Game</title>
+    <title>BRAVO — English Learning Game</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root {
@@ -121,8 +121,8 @@
     <nav class="lq-nav border-b px-5 py-3">
         <div class="lq-nav-inner mx-auto flex flex-wrap justify-between items-center gap-4">
             <div class="flex items-center gap-2">
-                <span class="lq-brand-mark">LQ</span>
-                <h1 class="lq-brand-title text-lg font-extrabold tracking-tight">LexiQuest <span class="text-xs font-semibold">English game</span></h1>
+                <span class="lq-brand-mark">BR</span>
+                <h1 class="lq-brand-title text-lg font-extrabold tracking-tight">BRAVO <span class="text-xs font-semibold">English game</span></h1>
             </div>
             <div class="flex gap-2">
                 @if (auth()->check() && auth()->user()->is_teacher)
@@ -351,7 +351,7 @@
                     </div>
                     <div>
                         <label class="lq-label block text-xs font-bold mb-1">Poin Dasar</label>
-                        <input type="number" id="q-points" value="100" min="10" required
+                        <input type="number" id="q-points" value="{{ \App\Services\GameEngineService::POINTS_PER_CORRECT_ANSWER }}" readonly
                             class="lq-input w-full border rounded-xl px-3 py-2.5 text-sm">
                     </div>
                     <div class="md:col-span-2">
@@ -502,9 +502,9 @@
                         <div>
                             <h3 class="font-extrabold text-lg text-slate-800">${escapeHtml(level.title)}</h3>
                             <p class="lq-muted text-sm mt-1">${escapeHtml(level.description)}</p>
-                            <p class="lq-subtle text-xs mt-2">${escapeHtml(level.questions_count)} soal · ${escapeHtml(level.time_limit)} detik/soal</p>
+                            <p class="lq-subtle text-xs mt-2">${Number(level.questions_count) >= 5 ? '5 soal per sesi' : `Belum cukup soal (${escapeHtml(level.questions_count)}/5)`} · ${escapeHtml(level.time_limit)} detik/soal</p>
                         </div>
-                        <button onclick="startGame(${Number(level.id)})" class="w-full bg-indigo-600 hover:bg-indigo-500 py-2.5 rounded-xl text-sm font-bold text-white">Mulai Level <span aria-hidden="true">→</span></button>
+                        <button onclick="startGame(${Number(level.id)})" ${Number(level.questions_count) < 5 ? 'disabled' : ''} class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed py-2.5 rounded-xl text-sm font-bold text-white">${Number(level.questions_count) >= 5 ? 'Mulai Level' : 'Tambahkan soal dulu'} <span aria-hidden="true">→</span></button>
                     </div>
                 `).join('') : '<p class="lq-muted col-span-full text-sm">Belum ada permainan untuk tingkat kesulitan ini.</p>'}
             `;
@@ -521,7 +521,7 @@
 
             const res = await fetch(`/game/levels/${levelId}/questions`);
             const data = await res.json();
-            if (!data.questions.length) return alert('Level ini belum memiliki soal.');
+            if (!res.ok) return alert(data.message || 'Level ini membutuhkan minimal 5 soal.');
 
             currentLevel = data.level;
             questions = data.questions;
@@ -791,7 +791,7 @@
                     <td class="py-3 px-3"><span class="text-xs uppercase px-2 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold">${escapeHtml(q.type)}</span></td>
                     <td class="py-3 px-3">${escapeHtml(q.prompt_text)}</td>
                     <td class="py-3 px-3 text-emerald-700">${escapeHtml(q.correct_answer)}</td>
-                    <td class="py-3 px-3">${q.base_points}</td>
+                    <td class="py-3 px-3">{{ \App\Services\GameEngineService::POINTS_PER_CORRECT_ANSWER }}</td>
                     <td class="py-3 px-3 flex gap-2">
                         <button data-edit-question="${Number(q.id)}" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-700 px-3 py-1.5 rounded-lg font-bold">Edit</button>
                         <button data-delete-question="${Number(q.id)}" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 px-3 py-1.5 rounded-lg font-bold">Hapus</button>
@@ -850,7 +850,7 @@
             document.getElementById('q-type').value = q.type;
             document.getElementById('q-prompt').value = q.prompt_text;
             document.getElementById('q-answer').value = q.correct_answer;
-            document.getElementById('q-points').value = q.base_points;
+            document.getElementById('q-points').value = {{ \App\Services\GameEngineService::POINTS_PER_CORRECT_ANSWER }};
             document.getElementById('q-options').value = (q.options_json || []).join(', ');
         }
 

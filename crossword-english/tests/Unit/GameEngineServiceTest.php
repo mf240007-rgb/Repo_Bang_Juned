@@ -31,17 +31,14 @@ class GameEngineServiceTest extends TestCase
         $this->assertFalse($this->engine->validateAnswer('Ruangan', 'Jadwal'));
     }
 
-    public function test_calculate_score_includes_time_and_streak_bonus(): void
+    public function test_calculate_score_awards_twenty_points_when_correct(): void
     {
-        // base 100 + (10 * 2) + (3 * 20) = 180
-        $score = $this->engine->calculateScore(true, 100, 10, 3);
-        $this->assertSame(180, $score);
+        $this->assertSame(20, $this->engine->calculateScore(true));
     }
 
     public function test_calculate_score_returns_zero_when_incorrect(): void
     {
-        $score = $this->engine->calculateScore(false, 100, 15, 4);
-        $this->assertSame(0, $score);
+        $this->assertSame(0, $this->engine->calculateScore(false));
     }
 
     public function test_update_player_state_triggers_game_over_when_lives_reach_zero(): void

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Level;
 use App\Models\Question;
+use App\Services\GameEngineService;
 use Illuminate\Http\Request;
 
 class QuestionController extends Controller
@@ -24,9 +25,9 @@ class QuestionController extends Controller
             'prompt_text' => 'required|string',
             'correct_answer' => 'required|string',
             'options_json' => 'nullable|array',
-            'base_points' => 'nullable|integer|min:10',
         ]);
 
+        $validated['base_points'] = GameEngineService::POINTS_PER_CORRECT_ANSWER;
         $question = Question::create($validated);
 
         return response()->json([
@@ -50,9 +51,9 @@ class QuestionController extends Controller
             'prompt_text' => 'sometimes|string',
             'correct_answer' => 'sometimes|string',
             'options_json' => 'nullable|array',
-            'base_points' => 'sometimes|integer|min:10',
         ]);
 
+        $validated['base_points'] = GameEngineService::POINTS_PER_CORRECT_ANSWER;
         $question->update($validated);
 
         return response()->json([

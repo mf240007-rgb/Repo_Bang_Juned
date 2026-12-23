@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f7fb">
-    <title>Login Guru — LexiQuest</title>
+    <title>Login Guru — BRAVO</title>
     <style>
         :root {
             color-scheme: light;
@@ -131,8 +131,8 @@
     <main class="login-layout">
         <section class="welcome-panel">
             <div class="brand">
-                <span class="brand-mark">LQ</span>
-                <span class="brand-name">LexiQuest</span>
+                <span class="brand-mark">BR</span>
+                <span class="brand-name">BRAVO</span>
             </div>
             <div class="welcome-copy">
                 <span class="eyebrow">Teacher workspace</span>

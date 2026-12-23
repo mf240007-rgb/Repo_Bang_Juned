@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f7fb">
-    <title>Login — LexiQuest</title>
+    <title>Login — BRAVO</title>
     <style>
         :root {
             color-scheme: light;
@@ -60,9 +60,9 @@
 </head>
 <body>
     <main class="login-card">
-        <p class="brand">LQ · LEXIQUEST</p>
+        <p class="brand">BR · BRAVO</p>
         <h1>Selamat datang</h1>
-        <p class="intro">Pilih jenis akun untuk masuk sebelum melanjutkan ke LexiQuest.</p>
+        <p class="intro">Pilih jenis akun untuk masuk sebelum melanjutkan ke BRAVO.</p>
 
         <nav class="role-list" aria-label="Pilih jenis akun">
             <a class="role-card" href="{{ route('login') }}">

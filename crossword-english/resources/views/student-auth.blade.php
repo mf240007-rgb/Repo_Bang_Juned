@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f7fb">
-    <title>{{ $isRegistration ? 'Buat Akun Siswa' : 'Login Siswa' }} — LexiQuest</title>
+    <title>{{ $isRegistration ? 'Buat Akun Siswa' : 'Login Siswa' }} — BRAVO</title>
     <style>
         :root {
             color-scheme: light;
@@ -80,7 +80,7 @@
 </head>
 <body>
     <main class="auth-card">
-        <p class="brand">LQ · LEXIQUEST SISWA</p>
+        <p class="brand">BR · BRAVO SISWA</p>
         <h1>{{ $isRegistration ? 'Buat akun siswa' : 'Login siswa' }}</h1>
         <p class="intro">
             {{ $isRegistration ? 'Buat akun dengan nama pengguna dan kata sandi agar skor permainan tersimpan pada akunmu.' : 'Masuk untuk bermain dan menyimpan skor pada akunmu.' }}

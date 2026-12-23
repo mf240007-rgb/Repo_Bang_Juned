@@ -4,6 +4,8 @@ namespace App\Services;
 
 class GameEngineService
 {
+    public const POINTS_PER_CORRECT_ANSWER = 20;
+
     /**
      * Normalisasi dan validasi jawaban pemain terhadap kunci jawaban.
      */
@@ -19,23 +21,9 @@ class GameEngineService
         return $normalizedUser === $normalizedCorrect;
     }
 
-    /**
-     * Hitung poin berdasarkan kebenaran jawaban, sisa waktu, dan streak.
-     */
-    public function calculateScore(
-        bool $isCorrect,
-        int $basePoints = 100,
-        int $remainingTime = 0,
-        int $currentStreak = 0
-    ): int {
-        if (!$isCorrect) {
-            return 0;
-        }
-
-        $timeBonus = max(0, $remainingTime) * 2;
-        $streakBonus = min($currentStreak, 5) * 20; // Maksimal bonus streak 100 poin
-
-        return $basePoints + $timeBonus + $streakBonus;
+    public function calculateScore(bool $isCorrect): int
+    {
+        return $isCorrect ? self::POINTS_PER_CORRECT_ANSWER : 0;
     }
 
     /**

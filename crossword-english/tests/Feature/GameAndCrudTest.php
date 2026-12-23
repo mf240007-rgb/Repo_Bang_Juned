@@ -58,6 +58,11 @@ class GameAndCrudTest extends TestCase
         $response->assertStatus(201)
             ->assertJsonPath('data.correct_answer', 'Buku');
 
+        $this->assertDatabaseHas('questions', [
+            'id' => $response->json('data.id'),
+            'base_points' => 20,
+        ]);
+
         $this->getJson('/questions')
             ->assertStatus(200)
             ->assertJsonCount(1);
@@ -224,14 +229,16 @@ class GameAndCrudTest extends TestCase
     {
         $this->actingAs($this->createStudent());
         $level = $this->createLevel();
-        Question::create([
-            'level_id' => $level->id,
-            'type' => 'scramble',
-            'prompt_text' => 'Susun kata',
-            'correct_answer' => 'I study English',
-            'options_json' => ['English', 'I', 'study'],
-            'base_points' => 100,
-        ]);
+        foreach (range(1, 6) as $number) {
+            Question::create([
+                'level_id' => $level->id,
+                'type' => 'scramble',
+                'prompt_text' => "Susun kata {$number}",
+                'correct_answer' => "Answer {$number}",
+                'options_json' => ['Answer', (string) $number],
+                'base_points' => 100,
+            ]);
+        }
 
         $this->getJson('/game/levels')
             ->assertStatus(200)
@@ -239,7 +246,25 @@ class GameAndCrudTest extends TestCase
 
         $this->getJson("/game/levels/{$level->id}/questions")
             ->assertStatus(200)
-            ->assertJsonCount(1, 'questions');
+            ->assertJsonCount(5, 'questions');
+    }
+
+    public function test_level_needs_at_least_five_questions_to_start_a_session(): void
+    {
+        $this->actingAs($this->createStudent());
+        $level = $this->createLevel();
+        foreach (range(1, 4) as $number) {
+            Question::create([
+                'level_id' => $level->id,
+                'type' => 'vocab',
+                'prompt_text' => "Question {$number}",
+                'correct_answer' => "Answer {$number}",
+            ]);
+        }
+
+        $this->getJson("/game/levels/{$level->id}/questions")
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'Level ini membutuhkan minimal 5 soal sebelum bisa dimainkan.');
     }
 
     public function test_database_seeder_provides_playable_thematic_levels(): void
@@ -257,7 +282,7 @@ class GameAndCrudTest extends TestCase
         $this->assertTrue(
             Level::withCount('questions')
                 ->get()
-                ->every(fn (Level $level) => $level->questions_count > 0)
+                ->every(fn (Level $level) => $level->questions_count >= 5)
         );
     }
 
@@ -282,7 +307,7 @@ class GameAndCrudTest extends TestCase
         ])->assertStatus(200)
             ->assertJson([
                 'is_correct' => true,
-                'points_earned' => 140,
+                'points_earned' => 20,
                 'lives' => 3,
                 'streak' => 2,
                 'status' => 'playing',

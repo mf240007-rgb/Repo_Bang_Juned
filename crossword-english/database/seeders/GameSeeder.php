@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Level;
 use App\Models\Question;
+use App\Services\GameEngineService;
 use Illuminate\Database\Seeder;
 
 class GameSeeder extends Seeder
@@ -34,6 +35,18 @@ class GameSeeder extends Seeder
                         'prompt_text' => 'Susun: Dia sedang belajar bahasa Inggris',
                         'correct_answer' => 'She is studying English',
                         'options_json' => ['English', 'She', 'studying', 'is'],
+                    ],
+                    [
+                        'type' => 'vocab',
+                        'prompt_text' => 'What does "Thank you" mean?',
+                        'correct_answer' => 'Terima kasih',
+                        'options_json' => ['Terima kasih', 'Sampai jumpa', 'Selamat pagi', 'Permisi'],
+                    ],
+                    [
+                        'type' => 'vocab',
+                        'prompt_text' => 'How do you say "sampai jumpa" in English?',
+                        'correct_answer' => 'See you',
+                        'options_json' => ['See you', 'Thank you', 'Good morning', 'Excuse me'],
                     ],
                 ],
             ],
@@ -67,6 +80,12 @@ class GameSeeder extends Seeder
                         'correct_answer' => 'Fish',
                         'options_json' => ['Fish', 'Fox', 'Frog', 'Horse'],
                     ],
+                    [
+                        'type' => 'vocab',
+                        'prompt_text' => 'Which animal gives us wool?',
+                        'correct_answer' => 'Sheep',
+                        'options_json' => ['Sheep', 'Tiger', 'Dolphin', 'Eagle'],
+                    ],
                 ],
             ],
             [
@@ -98,6 +117,12 @@ class GameSeeder extends Seeder
                         'prompt_text' => 'What is the English word for "susu"?',
                         'correct_answer' => 'Milk',
                         'options_json' => ['Milk', 'Juice', 'Soup', 'Cake'],
+                    ],
+                    [
+                        'type' => 'vocab',
+                        'prompt_text' => 'What is the English word for "telur"?',
+                        'correct_answer' => 'Egg',
+                        'options_json' => ['Egg', 'Rice', 'Bread', 'Cheese'],
                     ],
                 ],
             ],
@@ -131,6 +156,12 @@ class GameSeeder extends Seeder
                         'correct_answer' => 'Teacher',
                         'options_json' => ['Teacher', 'Student', 'Doctor', 'Farmer'],
                     ],
+                    [
+                        'type' => 'vocab',
+                        'prompt_text' => 'What do students use to write in a notebook?',
+                        'correct_answer' => 'Pen',
+                        'options_json' => ['Pen', 'Plate', 'Spoon', 'Pillow'],
+                    ],
                 ],
             ],
             [
@@ -162,6 +193,12 @@ class GameSeeder extends Seeder
                         'prompt_text' => 'Susun: Mereka berjalan ke taman setelah makan malam',
                         'correct_answer' => 'They walk to the park after dinner',
                         'options_json' => ['dinner', 'walk', 'They', 'after', 'park', 'the', 'to'],
+                    ],
+                    [
+                        'type' => 'vocab',
+                        'prompt_text' => 'What does "have breakfast" mean?',
+                        'correct_answer' => 'Sarapan',
+                        'options_json' => ['Sarapan', 'Makan malam', 'Berolahraga', 'Beristirahat'],
                     ],
                 ],
             ],
@@ -195,6 +232,12 @@ class GameSeeder extends Seeder
                         'correct_answer' => 'Hotel',
                         'options_json' => ['Hotel', 'Farm', 'Classroom', 'Factory'],
                     ],
+                    [
+                        'type' => 'vocab',
+                        'prompt_text' => 'Where can people watch a movie?',
+                        'correct_answer' => 'Cinema',
+                        'options_json' => ['Cinema', 'Pharmacy', 'Bakery', 'Library'],
+                    ],
                 ],
             ],
             [
@@ -227,6 +270,12 @@ class GameSeeder extends Seeder
                         'correct_answer' => 'Quick',
                         'options_json' => ['Quick', 'Cold', 'Kind', 'Dark'],
                     ],
+                    [
+                        'type' => 'vocab',
+                        'prompt_text' => 'Which word means "very big"?',
+                        'correct_answer' => 'Huge',
+                        'options_json' => ['Huge', 'Tiny', 'Quiet', 'Weak'],
+                    ],
                 ],
             ],
         ];
@@ -246,7 +295,7 @@ class GameSeeder extends Seeder
                         'level_id' => $level->id,
                         'prompt_text' => $questionData['prompt_text'],
                     ],
-                    $questionData + ['base_points' => 100]
+                    $questionData + ['base_points' => GameEngineService::POINTS_PER_CORRECT_ANSWER]
                 );
             }
         }
